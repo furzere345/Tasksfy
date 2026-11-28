@@ -1,5 +1,6 @@
 const fs = require('fs');
-const FILE_PATH = './data.json';
+const path = require('path');
+const FILE_PATH = path.join(__dirname, '../../data/data.json');
 
 function loadTasks(){
     const data =fs.readFileSync(FILE_PATH,'utf-8');
