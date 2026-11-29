@@ -23,7 +23,7 @@
 
     <div class="topbar-right">
       <input type="search" class="search-input" placeholder="Rechercher une tâche...">
-      <button class="btn-primary">+ Nouvelle tâche</button>
+      <button class="btn-primary" id="new_task">+ Nouvelle tâche</button>
       <div class="avatar" title="Profil"></div>
     </div>
   </header>
@@ -91,6 +91,20 @@
 
     </main>
   </div>
+<div id="modal-overlay" class="modal-overlay hidden">
+  <section class="window-box modal-window" >
+        <div class="window-header">
+          <span>new-task.exe </span>
+          <div class="window-controls">
+            <span id="close-modal">×</span>
+          </div>
+        </div>
+        <div class="window-box modal-body">
+          <input type="text" id="new-task-input" class="search-input" placeholder="Nom de la tache ...">
+          <button type="button" id="save-task" class="btn-primary">Ajouter</button>
+        </div>
+  </section>
+</div>
 <script src="app.js"></script>
 </body>
 </html>

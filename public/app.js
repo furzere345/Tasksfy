@@ -1,16 +1,19 @@
-
-
-
 const idTodo = document.getElementById("todo");
+const idNew_Task = document.getElementById("new_task");
+const idModalOverlay = document.getElementById("modal-overlay");
+const idCloseModal = document.getElementById("close-modal");
+const idNewTaskInput = document.getElementById("new-task-input");
+const idSaveTask = document.getElementById("save-task");
+
 async function afficheTaches(){
     const response = await fetch('/api/tasks');
     const tasks = await response.json();
     idTodo.innerHTML = "";
     tasks.forEach(element => {
-       const tasks_row = document.createElement("div");
+        const tasks_row = document.createElement("div");
         tasks_row.className= "task-row";
         idTodo.appendChild(tasks_row);
-    
+
         const tasks_check = document.createElement("label");
         tasks_check.className="task-check";
         tasks_row.appendChild(tasks_check);
@@ -26,4 +29,26 @@ async function afficheTaches(){
         tasks_check.appendChild(tasks_title)
     });
 }
+
+idNew_Task.addEventListener('click', ()=>{idModalOverlay.classList.remove('hidden'); idNewTaskInput.focus();});   
+function fermerModale(){
+    idModalOverlay.classList.add('hidden');
+    idNewTaskInput.value = "";
+}
+idCloseModal.addEventListener('click', fermerModale);
+idModalOverlay.addEventListener('click', (event) => {if(event.target === idModalOverlay)fermerModale();});
+async function ajouterTache(){
+    const title = idNewTaskInput.value.trim();
+    if(!title)return;
+     const response = await fetch('/api/tasks',{method:'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({title: title})
+     });
+     fermerModale();
+     afficheTaches();
+
+}
+idSaveTask.addEventListener('click',ajouterTache);
+idNewTaskInput.addEventListener('keydown', (event => {if(event.key === 'Enter')ajouterTache();}));
+
+
 afficheTaches();

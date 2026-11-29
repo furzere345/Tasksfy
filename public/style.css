@@ -316,7 +316,22 @@ body {
   min-width: 55px;
   text-align: right;
 }
-
+.hidden{
+  display: none !important;
+}
+.modal-overlay{
+  position: fixed;inset: 0;background-color: rgba(0,0,0,0.75);
+  display: flex;justify-content: center;align-items: center;z-index: 1000;
+}
+.modal-window{
+  width: 90%;max-width: 450px;
+}
+.modal-body{
+  display: flex;flex-direction: column;gap: 15px;
+  .search-input{
+    width: 100%;
+  }
+}
 /* --- Responsive --- */
 @media (max-width: 820px) {
   .app-layout {
