@@ -44,9 +44,16 @@ function completeTask(id){
         return;
     }
     else{
-        task.done = true;
-        saveTasks(tasks);
-        console.log("Tâche terminée : " + task.title);
+        if(task.done === true){
+           task.done = false;
+            saveTasks(tasks);
+            console.log("Tâche n'est pas terminée : " + task.title); 
+        }
+        else if(task.done === false){
+            task.done = true;
+            saveTasks(tasks);
+            console.log("Tâche terminée : " + task.title);
+        }
     }
 }
 function deleteTask(id){

@@ -18,11 +18,19 @@ async function afficheTaches(){
         tasks_check.className="task-check";
         tasks_row.appendChild(tasks_check);
 
+        
         const checkbox = document.createElement("input")
         checkbox.type = "checkbox";
+        checkbox.id = element.id;
         checkbox.checked = element.done;
         tasks_check.appendChild(checkbox);
-
+        checkbox.addEventListener('change', async () => {
+            await fetch(`/api/tasks/${element.id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ done: checkbox.checked })
+        });
+    });
         const tasks_title = document.createElement("span");
         tasks_title.className="task-title";
         tasks_title.textContent = element.title;
@@ -49,6 +57,7 @@ async function ajouterTache(){
 }
 idSaveTask.addEventListener('click',ajouterTache);
 idNewTaskInput.addEventListener('keydown', (event => {if(event.key === 'Enter')ajouterTache();}));
+
 
 
 afficheTaches();
