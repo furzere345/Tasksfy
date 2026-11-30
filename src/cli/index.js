@@ -22,6 +22,7 @@ const commands = {
 };
 if(commands[command]){
     commands[command]();
-}else{
+}  
+else{
     console.log("Commande inconnue. Utilise : add, list ou done.");
 }
