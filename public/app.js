@@ -18,12 +18,30 @@ async function afficheTaches(){
         tasks_check.className="task-check";
         tasks_row.appendChild(tasks_check);
 
+        const task_button_delete = document.createElement("button");
+        task_button_delete.type="button";
+        task_button_delete.className="btn-primary";
+        task_button_delete.textContent="x";
+        tasks_row.appendChild(task_button_delete);
+        task_button_delete.addEventListener('click', async () => {
+            await fetch(`/api/tasks/${element.id}`, {
+            method: 'DELETE'
+            
+        });
+    afficheTaches();
+    });
+
+
+
+
+
         
         const checkbox = document.createElement("input")
         checkbox.type = "checkbox";
         checkbox.id = element.id;
         checkbox.checked = element.done;
         tasks_check.appendChild(checkbox);
+
         checkbox.addEventListener('change', async () => {
             await fetch(`/api/tasks/${element.id}`, {
             method: 'PATCH',
