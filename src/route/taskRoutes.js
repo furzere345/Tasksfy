@@ -3,30 +3,63 @@ const { loadTasks, addTasks, completeTask, deleteTask } = require('../services/t
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-    const tasks = loadTasks();
-    res.json(tasks);
-});
-
-router.post('/', (req, res) => {
-    const title = req.body.title;
-    if (!title) {
-        return res.status(400).json({ error: 'Titre manquant' });
+// Middleware : vérifie et extrait x-user-id pour toutes les routes /api/tasks
+router.use((req, res, next) => {
+    const userId = req.headers['x-user-id'];
+    if (!userId) {
+        return res.status(400).json({ error: 'Identifiant utilisateur (x-user-id) manquant' });
     }
-    addTasks(title);
-    res.status(201).json({ message: 'Tâche ajoutée' });
+    req.userId = userId;
+    next();
 });
 
-
-router.patch('/:id', (req, res) => {
-    const id = req.params.id;
-    completeTask(id);
-    res.json({ message: 'Tâche validée' });
+router.get('/', async (req, res) => {
+    try {
+        const tasks = await loadTasks(req.userId);
+        res.json(tasks);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
 
-router.delete('/:id', (req, res) => {
-    const id = req.params.id;
-    deleteTask(id);
-    res.json({ message: 'Tâche supprimée' });
+router.post('/', async (req, res) => {
+    try {
+        const title = req.body.title;
+        if (!title) {
+            return res.status(400).json({ error: 'Titre manquant' });
+        }
+        const newTask = await addTasks(title, req.userId);
+        res.status(201).json(newTask);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
 });
+
+router.patch('/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const { done } = req.body;
+        const updatedTask = await completeTask(id, done, req.userId);
+        if (!updatedTask) {
+            return res.status(404).json({ error: 'Tâche introuvable' });
+        }
+        res.json(updatedTask);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+router.delete('/:id', async (req, res) => {
+    try {
+        const id = req.params.id;
+        const deletedTask = await deleteTask(id, req.userId);
+        if (!deletedTask) {
+            return res.status(404).json({ error: 'Tâche introuvable' });
+        }
+        res.json({ message: 'Tâche supprimée' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;

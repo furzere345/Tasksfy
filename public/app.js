@@ -4,9 +4,18 @@ const idModalOverlay = document.getElementById("modal-overlay");
 const idCloseModal = document.getElementById("close-modal");
 const idNewTaskInput = document.getElementById("new-task-input");
 const idSaveTask = document.getElementById("save-task");
+let userId = localStorage.getItem('tasksfy_user_id');
+
+
+
+if(!userId){userId = crypto.randomUUID();}
+
+
+
+
 
 async function afficheTaches(){
-    const response = await fetch('/api/tasks');
+    const response = await fetch('/api/tasks',{headers: {'x-user-id': userId}});
     const tasks = await response.json();
     idTodo.innerHTML = "";
     tasks.forEach(element => {
@@ -25,9 +34,10 @@ async function afficheTaches(){
         tasks_row.appendChild(task_button_delete);
         task_button_delete.addEventListener('click', async () => {
             await fetch(`/api/tasks/${element.id}`, {
-            method: 'DELETE'
-            
-        });
+            method: 'DELETE'},
+            {header : 'x-user-id' : userId}
+        
+        );
     afficheTaches();
     });
 
@@ -45,7 +55,9 @@ async function afficheTaches(){
         checkbox.addEventListener('change', async () => {
             await fetch(`/api/tasks/${element.id}`, {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json',
+                        'x-user-id': userId
+             },
             body: JSON.stringify({ done: checkbox.checked })
         });
     });
@@ -57,18 +69,26 @@ async function afficheTaches(){
 }
 
 idNew_Task.addEventListener('click', ()=>{idModalOverlay.classList.remove('hidden'); idNewTaskInput.focus();});   
+
 function fermerModale(){
     idModalOverlay.classList.add('hidden');
     idNewTaskInput.value = "";
 }
 idCloseModal.addEventListener('click', fermerModale);
 idModalOverlay.addEventListener('click', (event) => {if(event.target === idModalOverlay)fermerModale();});
+
+
 async function ajouterTache(){
     const title = idNewTaskInput.value.trim();
     if(!title)return;
-     const response = await fetch('/api/tasks',{method:'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({title: title})
-     });
+    const response = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-user-id': userId
+        },
+    body: JSON.stringify({ title: title })
+});
      fermerModale();
      afficheTaches();
 
