@@ -24,11 +24,13 @@ router.get('/', async (req, res) => {
 
 router.post('/', async (req, res) => {
     try {
-        const title = req.body.title;
-        if (!title) {
+        const { title, folderId, deadline } = req.body;
+
+        if (!title || !title.trim()) {
             return res.status(400).json({ error: 'Titre manquant' });
         }
-        const newTask = await addTasks(title, req.userId);
+
+        const newTask = await addTasks(title.trim(), req.userId, folderId, deadline);
         res.status(201).json(newTask);
     } catch (err) {
         res.status(500).json({ error: err.message });

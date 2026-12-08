@@ -21,6 +21,10 @@ const taskSchema = new mongoose.Schema(
             type : mongoose.Schema.Types.ObjectId,
             ref:'Folder'
 
+        },
+        deadline : {
+            type : Date,
+            default : null
         }
     },
         {timestamps:true , toJSON :{virtuals:true}
