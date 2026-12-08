@@ -8,7 +8,10 @@ let userId = localStorage.getItem('tasksfy_user_id');
 
 
 
-if(!userId){userId = crypto.randomUUID();}
+if(!userId){
+    userId = crypto.randomUUID();
+    localStorage.setItem('tasksfy_user_id',userId);
+}
 
 
 
@@ -34,9 +37,9 @@ async function afficheTaches(){
         tasks_row.appendChild(task_button_delete);
         task_button_delete.addEventListener('click', async () => {
             await fetch(`/api/tasks/${element.id}`, {
-            method: 'DELETE'},
-            {header : 'x-user-id' : userId}
-        
+            method: 'DELETE',
+            headers :{ 'x-user-id' : userId}
+            }
         );
     afficheTaches();
     });
